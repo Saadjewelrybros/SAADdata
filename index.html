@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jewelry Stock">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Jewelry Stock</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#f6f1e7;--ink:#2a2118;--muted:#7a6c5c;--gold:#b8892f;--card:#fffaf0;--line:#e3d8c4;--red:#b3261e;--green:#2e7d4f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1712;--ink:#f3e9d8;--muted:#a89880;--gold:#d9a948;--card:#2a231b;--line:#41372a}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+h1,h2{font:italic 600 22px Georgia,serif}
+.pad{padding:14px;flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.top button{border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer}
+.dot{font-size:12px;color:var(--muted)}.dot.on{color:var(--green)}
+input,select{font:inherit;color:var(--ink);width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:600 16px system-ui;margin-top:12px;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red);color:#fff}
+.btn.gold{background:var(--gold);color:#fff}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--card);position:sticky;bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;padding:12px 4px;border:0;background:none;font-size:13px;color:var(--muted);cursor:pointer}
+.tabs button.on{color:var(--gold);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cell{position:relative;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.cell img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--line)}
+.cell div.t{padding:7px 9px;font-size:13px}
+.cell small{color:var(--muted);display:block}
+.band{position:absolute;left:-15%;right:-15%;top:36%;padding:5px 0;background:var(--red);color:#fff;text-align:center;font-weight:800;letter-spacing:.15em;transform:rotate(-14deg);opacity:.93;font-size:15px;pointer-events:none}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.modal{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:9;padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.modal .in{max-width:520px;margin:0 auto}
+.big{position:relative;border-radius:16px;overflow:hidden;margin:10px 0}
+.big img{width:100%;display:block}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv span{color:var(--muted)}.kv b{text-align:right}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tot div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.tot b{display:block;font-size:20px}.tot span{font-size:12px;color:var(--muted)}
+.ev{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#fff}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+.muted{color:var(--muted);font-size:14px}
+.pre{height:46px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);margin-top:6px;cursor:pointer;font-size:14px}
+.prev{width:100%;border-radius:12px;margin-top:8px}
+.seg{display:flex;gap:6px;margin-top:10px}.seg button{flex:1;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 14px system-ui;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 14px;font-size:18px;cursor:pointer}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.warn{background:#fff3cd;color:#6b4e00;border-radius:10px;padding:9px 11px;font-size:13px;margin-top:10px}
+.link{background:none;border:0;color:var(--gold);font-size:14px;margin-top:16px;cursor:pointer;width:100%;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var SB_URL='https://bfrrwxfegizfywopebnb.supabase.co',SB_KEY='sb_publishable_qk87j_Q7sQdURhq9eEH-bA_iOtbBolP',VIS='visitor@bijoux.app';
+var sb=supabase.createClient(SB_URL,SB_KEY);
+var T=['Ring','Necklace','Bracelet','Earrings','Set','Ounce','Lira','Half lira','Quarter lira','Other'],K=['9K','10K','14K','18K','21K','22K','24K'];
+var C=[['new','New'],['used','Used'],['kasser','Kasser']],LF=['K1','K2','W1','W2','W3','W4'];
+function cl(c){for(var j=0;j<C.length;j++)if(C[j][0]===(c||'new'))return C[j][1];return c}
+var S={admin:false,tab:'items',items:[],locs:[],f:{type:'',k:'',c:'',loc:'',st:'stock',q:''},jd:today(),photo:null,edit:null,openId:null,live:false,timer:null};
+function localDate(iso){var d=new Date(iso);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function today(){return localDate(new Date().toISOString())}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function $(i){return document.getElementById(i)}
+function money(n){n=Math.round((Number(n)||0)*100)/100;return(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US')}
+var KC={'24K':'#c9a227','22K':'#b8892f','21K':'#a8741a','18K':'#d97a2b','14K':'#c0687a','10K':'#7f8c8d','9K':'#95a5a6'};
+function kpill(k){return'<span class="tag" style="color:#fff;background:'+(KC[k]||'#999')+'">'+esc(k||'?')+'</span>'}
+function tm(iso){try{return new Date(iso).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
+function pub(p){return sb.storage.from('photos').getPublicUrl(p).data.publicUrl}
+function uid(){return(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)}
+function find(id){return S.items.filter(function(x){return x.id===id})[0]}
+
+/* ---------- start / login ---------- */
+sb.auth.getSession().then(function(r){if(r.data.session)enter(r.data.session);else login()});
+function login(msg,adm){
+ $('app').innerHTML='<div class="pad" style="display:flex;flex-direction:column;justify-content:center"><h1 style="text-align:center">Jewelry Stock</h1>'+
+ (adm?'<label>Admin email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doAdmin()">'+
+ '<div class="err">'+(msg||'')+'</div><button class="btn" onclick="doAdmin()">Admin login</button><button class="link" onclick="login(\'\',false)">← Visitor access</button>':
+ '<label>Access code</label><input id="pw" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key===\'Enter\')doVisitor()">'+
+ '<div class="err">'+(msg||'')+'</div><button class="btn" onclick="doVisitor()">Enter</button><button class="link" onclick="login(\'\',true)">Admin login</button>')+'</div>'}
+function doVisitor(){var c=$('pw').value.trim();if(!c)return;
+ sb.auth.signInWithPassword({email:VIS,password:c}).then(function(r){if(r.error)login('Wrong access code.',false);else enter(r.data.session)})}
+function doAdmin(){sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value}).then(function(r){if(r.error)login('Wrong email or password.',true);else enter(r.data.session)})}
+function enter(session){S.admin=session.user.email!==VIS;S.tab='items';
+ Promise.all([load(),loadLocs(),loadRates()]).then(function(){main();listen()})}
+function logout(){if(S.timer)clearTimeout(S.timer);sb.removeAllChannels();sb.auth.signOut().then(function(){S.items=[];login()})}
+
+/* ---------- data ---------- */
+function load(){
+ var q=S.admin?sb.from('items').select('*, items_private(cost, sold_price, fees, paid_cash, paid_wish, sold_by)'):sb.from('items').select('*');
+ return q.order('added_at',{ascending:false}).then(function(r){
+  if(r.error){S.err=r.error.message;return}
+  S.err=null;
+  S.items=r.data.map(function(i){var p=i.items_private;p=Array.isArray(p)?p[0]:p;['cost','sold_price','fees','paid_cash','paid_wish','sold_by'].forEach(function(k){i[k]=p?p[k]:null});i.url=pub(i.photo_path);return i})})}
+function loadLocs(){
+ return sb.from('locations').select('name').order('added_at').then(function(r){
+  S.locs=r.error?[]:r.data.map(function(x){return x.name}).filter(function(n){return LF.indexOf(n)<0})},function(){S.locs=[]})}
+function locList(){return LF.concat(S.locs)}
+function allLocs(){var a=locList();S.items.forEach(function(i){if(i.loc&&a.indexOf(i.loc)<0)a.push(i.loc)});return a}
+function listen(){
+ sb.channel('items-live').on('postgres_changes',{event:'*',schema:'public',table:'items'},function(){
+  clearTimeout(S.timer);S.timer=setTimeout(function(){load().then(refresh)},250)})
+ .subscribe(function(st){S.live=(st==='SUBSCRIBED');setLive()})}
+function setLive(){var e=$('live');if(e){e.className='dot'+(S.live?' on':'');e.textContent=S.live?'● Live':'○ Connecting…'}}
+function refresh(){
+ if(S.tab==='items'&&$('grid')){fillLocs();draw()}else if(S.tab==='journal'&&$('jbody')&&!S.rdirty)vJournal();else if(S.tab==='stats'&&$('sbody'))vStats();
+ if($('mod')&&S.openId){var i=find(S.openId);if(i&&!$('sp')&&!$('dr'))detail(S.openId);else if(!i)closeM()}}
+
+/* ---------- layout ---------- */
+function main(){
+ var tabs=[['items','Items'],['add','Add'],['journal','Journal'],['stats','Stats']];
+ $('app').innerHTML='<div class="top"><b style="font-family:Georgia,serif;font-style:italic">Jewelry Stock</b><span id="live" class="dot"></span><button onclick="logout()">Exit</button></div>'+
+ '<div class="pad" id="body"></div>'+(S.admin?'<div class="tabs">'+tabs.map(function(t){return'<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>':'');
+ setLive();if(S.err)$('body').innerHTML='<p class="err">'+esc(S.err)+'</p>';else(S.tab==='items'?vItems:S.tab==='add'?vAdd:S.tab==='stats'?vStats:vJournal)()}
+function go(t){S.rdirty=false;if(t==='add'){S.edit=null;S.photo=null}S.tab=t;main()}
+
+/* ---------- items grid ---------- */
+function vItems(){
+ var types=T.map(function(t){return'<option>'+t+'</option>'}).join('');
+ $('body').innerHTML='<input id="q" placeholder="Search…" value="'+esc(S.f.q)+'" oninput="S.f.q=this.value;draw()">'+
+ '<div class="filters"><select id="ft" onchange="S.f.type=this.value;draw()"><option value="">All types</option>'+types+'</select>'+
+ '<select id="fk" onchange="S.f.k=this.value;draw()"><option value="">All karats</option>'+K.map(function(k){return'<option>'+k+'</option>'}).join('')+'</select>'+
+ '<select id="fc" onchange="S.f.c=this.value;draw()"><option value="">All conditions</option>'+C.map(function(c){return'<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')+'</select>'+
+ '<select id="fl" onchange="S.f.loc=this.value;draw()"></select>'+
+ '<select id="fs" onchange="S.f.st=this.value;draw()" style="grid-column:span 2"><option value="stock">In stock</option><option value="sold">Sold</option><option value="">All</option></select></div>'+
+ '<div id="count" class="muted" style="margin-top:10px"></div><div id="ksum"></div><div class="grid" id="grid"></div>';
+ $('ft').value=S.f.type;$('fk').value=S.f.k;$('fc').value=S.f.c;$('fs').value=S.f.st;fillLocs();draw()}
+function fillLocs(){var locs=allLocs();
+ $('fl').innerHTML='<option value="">All locations</option>'+locs.map(function(l){return'<option>'+esc(l)+'</option>'}).join('');$('fl').value=S.f.loc}
+function draw(){
+ var f=S.f,q=f.q.toLowerCase();
+ var a=S.items.filter(function(i){return i.status!=='deleted'&&(!f.type||i.type===f.type)&&(!f.k||i.karat===f.k)&&(!f.c||(i.cond||'new')===f.c)&&(!f.loc||i.loc===f.loc)&&(!f.st||i.status===f.st)&&
+ (!q||[i.type,i.karat,i.cond,i.fmt,i.material,i.loc,i.notes].join(' ').toLowerCase().indexOf(q)>=0)});
+ $('count').textContent=a.length+' item'+(a.length===1?'':'s');
+ var r2=function(x){return Math.round(x*100)/100},tw=0,h='';
+ K.concat(['']).forEach(function(k){var g=a.filter(function(i){return(i.karat||'')===k});if(!g.length)return;
+  var w=0;g.forEach(function(i){w+=Number(i.weight)||0});tw+=w;
+  h+='<div class="kv" style="padding:6px 0"><span><b style="color:var(--gold)">'+(k||'No karat')+'</b> · '+g.length+' item'+(g.length>1?'s':'')+'</span><b>'+r2(w)+' g</b></div>'});
+ $('ksum').innerHTML=a.length?'<div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:8px">'+
+  '<div class="kv" style="padding:4px 0 8px"><span style="color:var(--ink);font-weight:700">'+(f.loc?esc(f.loc)+' · ':'')+'Total weight</span><b style="font-size:17px">'+r2(tw)+' g</b></div>'+h+'</div>':'';
+ $('grid').innerHTML=a.map(function(i){return'<div class="cell" onclick="detail(\''+i.id+'\')"><img loading="lazy" src="'+i.url+'">'+(i.status==='sold'?'<div class="band">SOLD OUT</div>':'')+
+ '<div class="t"><b>'+esc(i.type)+'</b> '+kpill(i.karat)+'<small style="color:var(--ink);font-weight:600">'+esc(i.weight)+' g · '+cl(i.cond)+'</small><small>'+esc(i.loc||'')+'</small></div></div>'}).join('')||'<p class="muted">Nothing here yet.</p>'}
+
+/* ---------- add / edit (admin) ---------- */
+function vAdd(){
+ var e=S.edit||{},ph=S.photo?URL.createObjectURL(S.photo):e.url;
+ $('body').innerHTML='<h2>'+(S.edit?'Edit item':'New item')+'</h2>'+
+ '<div class="row"><label class="pre" style="text-transform:none;letter-spacing:0;color:var(--muted);margin:6px 0 0;font-size:14px">📷 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="pick(this)"></label>'+
+ '<label class="pre" style="text-transform:none;letter-spacing:0;color:var(--muted);margin:6px 0 0;font-size:14px">🖼 Gallery<input type="file" accept="image/*" hidden onchange="pick(this)"></label></div>'+
+ '<img id="pv" class="prev" '+(ph?'src="'+ph+'"':'hidden')+'>'+
+ '<label>Type</label><select id="f_type">'+T.map(function(t){return'<option'+(e.type===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select>'+
+ '<div class="row"><div><label>Karat</label><select id="f_k"><option value="">Choose…</option>'+K.map(function(k){return'<option'+(e.karat===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></div>'+
+ '<div><label>Condition</label><select id="f_cd">'+C.map(function(c){return'<option value="'+c[0]+'"'+((e.cond||'new')===c[0]?' selected':'')+'>'+c[1]+'</option>'}).join('')+'</select></div></div>'+
+ '<label>Format / size</label><input id="f_fmt" value="'+esc(e.fmt)+'" placeholder="e.g. size 54, 45 cm">'+
+ '<div class="row"><div><label>Weight (g)</label><input id="f_w" type="number" step="0.01" inputmode="decimal" value="'+esc(e.weight)+'"></div>'+
+ '<div><label>Material</label><input id="f_m" value="'+esc(e.material)+'" placeholder="gold plated"></div></div>'+
+ '<label>Location</label><select id="f_l"></select>'+
+ '<button type="button" class="link" style="margin-top:6px;text-align:left" onclick="locMgr()">＋ Add / remove locations</button>'+
+  '<label>Purchase fees ($)</label><input id="f_fe" type="number" step="0.01" inputmode="decimal" value="'+esc(e.fees)+'">'+
+ '<label>Notes</label><input id="f_n" value="'+esc(e.notes)+'">'+
+ '<div class="err" id="er"></div><button class="btn" id="sv" onclick="save()">Save item</button>'+(S.edit?'<button class="btn alt" onclick="go(\'items\')">Cancel</button>':'');
+ locSel(e.loc||'')}
+function locSel(v){var s=$('f_l');if(!s)return;var a=locList();if(v&&a.indexOf(v)<0)a=a.concat([v]);
+ s.innerHTML='<option value="">Choose…</option>'+a.map(function(l){return'<option>'+esc(l)+'</option>'}).join('');s.value=v}
+function locMgr(){
+ S.openId=null;closeM();var m=document.createElement('div');m.className='modal';m.id='mod';
+ var cnt=function(l){return S.items.filter(function(i){return i.loc===l&&i.status==='stock'}).length};
+ var row=function(l,del){return'<div class="kv"><span style="color:var(--ink);font-weight:600">'+esc(l)+'</span><b style="font-weight:400;color:var(--muted)">'+cnt(l)+' in stock '+
+  (del!=null?'<button class="btn red" style="display:inline-block;width:auto;padding:5px 12px;margin:0 0 0 8px;font-size:13px" onclick="delLoc('+del+')">Delete</button>':'<span style="font-size:12px"> · fixed</span>')+'</b></div>'};
+ m.innerHTML='<div class="in"><button class="btn alt" style="margin:0 0 8px" onclick="closeM()">← Back</button><h2>Locations</h2>'+
+  LF.map(function(l){return row(l,null)}).join('')+S.locs.map(function(l,j){return row(l,j)}).join('')+
+  '<label>New location</label><input id="nl" maxlength="20" placeholder="e.g. W5" onkeydown="if(event.key===\'Enter\')addLoc()">'+
+  '<div class="err" id="ler"></div><button class="btn gold" onclick="addLoc()">Add location</button></div>';
+ document.body.appendChild(m)}
+async function addLoc(){var n=$('nl').value.trim(),er=$('ler');er.textContent='';if(!n)return;
+ if(locList().map(function(x){return x.toLowerCase()}).indexOf(n.toLowerCase())>=0)return er.textContent='This location already exists.';
+ var r=await sb.from('locations').insert({name:n});if(r.error)return er.textContent='Error: '+r.error.message;
+ var cur=$('f_l')?$('f_l').value:'';await loadLocs();locMgr();locSel(cur||n)}
+async function delLoc(j){var n=S.locs[j];if(!n||!confirm('Delete location "'+n+'"? Items already there keep it.'))return;
+ var r=await sb.from('locations').delete().eq('name',n);if(r.error)return alert(r.error.message);
+ var cur=$('f_l')?$('f_l').value:'';await loadLocs();locMgr();locSel(cur===n?'':cur)}
+function shrink(file){return new Promise(function(res,rej){
+ var u=URL.createObjectURL(file),im=new Image();
+ im.onload=function(){var m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej()},'image/jpeg',.8)};
+ im.onerror=rej;im.src=u})}
+function pick(el){var f=el.files[0];if(!f)return;shrink(f).then(function(b){S.photo=b;$('pv').src=URL.createObjectURL(b);$('pv').hidden=false}).catch(function(){$('er').textContent='Could not read this photo.'})}
+async function save(){
+ var e=S.edit,er=$('er'),btn=$('sv');er.textContent='';
+ if(!S.photo&&!(e&&e.photo_path))return er.textContent='Please add a photo.';
+ var w=parseFloat($('f_w').value);if(isNaN(w))return er.textContent='Please enter the weight.';
+ var kk=$('f_k').value;if(!kk)return er.textContent='Please choose the karat.';
+ if(!$('f_l').value)return er.textContent='Please choose the location.';
+ btn.disabled=true;btn.textContent='Saving…';
+ try{
+  var path=e?e.photo_path:null;
+  if(S.photo){var np=uid()+'.jpg',u=await sb.storage.from('photos').upload(np,S.photo,{contentType:'image/jpeg'});if(u.error)throw u.error;
+   if(path)await sb.storage.from('photos').remove([path]);path=np}
+  var row={type:$('f_type').value,karat:kk,cond:$('f_cd').value,fmt:$('f_fmt').value.trim(),weight:w,material:$('f_m').value.trim(),loc:$('f_l').value,notes:$('f_n').value.trim(),photo_path:path},fees=parseFloat($('f_fe').value)||0,r,id;
+  if(e){r=await sb.from('items').update(row).eq('id',e.id);id=e.id}else{r=await sb.from('items').insert(row).select().single();id=r.data&&r.data.id}
+  if(r.error)throw r.error;
+  r=await sb.from('items_private').upsert({item_id:id,fees:fees},{onConflict:'item_id'});if(r.error)throw r.error;
+  S.edit=null;S.photo=null;S.tab='items';await load();main()
+ }catch(x){er.textContent='Error: '+(x.message||x);btn.disabled=false;btn.textContent='Save item'}}
+
+/* ---------- detail / sell ---------- */
+function detail(id){
+ var i=find(id);if(!i)return;S.openId=id;closeM();
+ var sold=i.status==='sold',gone=i.status==='deleted',m=document.createElement('div');m.className='modal';m.id='mod';
+ var kv=function(k,v){return'<div class="kv"><span>'+k+'</span><b>'+esc(v)+'</b></div>'};
+ m.innerHTML='<div class="in"><button class="btn alt" style="margin:0 0 8px" onclick="closeM()">← Back</button>'+
+ '<div class="big"><img src="'+i.url+'">'+(sold?'<div class="band" style="font-size:26px;padding:10px 0">SOLD OUT</div>':gone?'<div class="band" style="font-size:26px;padding:10px 0;background:#555">DELETED</div>':'')+'</div>'+
+ kv('Type',i.type)+kv('Karat',i.karat||'-')+kv('Condition',cl(i.cond))+kv('Format',i.fmt||'-')+kv('Weight',i.weight+' g')+kv('Material',i.material||'-')+kv('Location',i.loc||'-')+
+ kv('Entry date',localDate(i.added_at)+' · '+tm(i.added_at))+(i.notes?kv('Notes',i.notes):'')+
+ (sold?kv('Exit date',i.sold_date+' · '+tm(i.sold_at)):'')+
+ (S.admin?kv('Purchase fees',money(i.fees))+(sold?kv('Sold for',money(i.sold_price))+payKv(i,kv)+kv('Sold by',i.sold_by||'-'):''):'')+
+ (gone?kv('Deleted',localDate(i.deleted_at)+' · '+tm(i.deleted_at))+kv('Deleted by',i.deleted_by||'-')+kv('Reason',i.delete_reason||'-'):'')+
+ (S.admin&&!gone?'<div id="sellbox">'+(sold?'<button class="btn alt" onclick="unsell(\''+id+'\')">Undo sale</button>':'<button class="btn gold" onclick="sellForm(\''+id+'\')">Mark as sold</button>')+'</div>'+
+ '<button class="btn alt" onclick="editI(\''+id+'\')">Edit</button><div id="delbox"><button class="btn red" onclick="delForm(\''+id+'\')">Delete</button></div>':'')+'</div>';
+ document.body.appendChild(m)}
+function closeM(){var m=$('mod');if(m)m.remove()}
+function payKv(i,kv){return(i.paid_cash!=null||i.paid_wish!=null)?kv('Paid cash',money(i.paid_cash))+kv('Paid Whish',money(i.paid_wish)):''}
+function sumPay(){var t=(parseFloat($('sp').value)||0)+(parseFloat($('sw').value)||0);$('stt').textContent=money(t)}
+function sellForm(id){var i=find(id);
+ $('sellbox').innerHTML='<div class="row"><div><label>Cash ($)</label><input id="sp" type="number" step="0.01" inputmode="decimal" oninput="sumPay()"></div>'+
+ '<div><label>Whish ($)</label><input id="sw" type="number" step="0.01" inputmode="decimal" oninput="sumPay()"></div></div>'+
+ '<div class="kv"><span>Total</span><b id="stt"></b></div>'+
+ '<label>Sold by (your name)</label><input id="sby" autocomplete="name">'+
+ '<label>Sale date</label><input id="sd" type="date" value="'+today()+'"><div class="err" id="er"></div>'+
+ '<button class="btn gold" onclick="sell(\''+id+'\')">Confirm sale</button>';sumPay()}
+async function sell(id){var ca=parseFloat($('sp').value),wi=parseFloat($('sw').value),by=$('sby').value.trim();
+ if(isNaN(ca)&&isNaN(wi))return $('er').textContent='Enter the amount paid (cash and/or Whish).';
+ if(!by)return $('er').textContent='Write who sold this item.';
+ ca=isNaN(ca)?0:ca;wi=isNaN(wi)?0:wi;var p=Math.round((ca+wi)*100)/100;
+ var r=await sb.from('items').update({status:'sold',sold_date:$('sd').value||today(),sold_at:new Date().toISOString()}).eq('id',id);
+ if(!r.error)r=await sb.from('items_private').upsert({item_id:id,sold_price:p,paid_cash:ca,paid_wish:wi,sold_by:by},{onConflict:'item_id'});
+ if(r.error)return $('er').textContent='Error: '+r.error.message;
+ await load();closeM();main()}
+async function unsell(id){
+ var r=await sb.from('items').update({status:'stock',sold_date:null,sold_at:null}).eq('id',id);
+ if(!r.error)r=await sb.from('items_private').upsert({item_id:id,sold_price:null,paid_cash:null,paid_wish:null,sold_by:null},{onConflict:'item_id'});
+ if(r.error)return alert(r.error.message);await load();closeM();main()}
+function editI(id){S.edit=find(id);S.photo=null;S.tab='add';closeM();main()}
+function delForm(id){
+ $('delbox').innerHTML='<h2 style="margin-top:18px;font-size:18px">Delete item</h2><label>Reason</label><input id="dr" placeholder="Why is it deleted?">'+
+ '<label>Deleted by (your name)</label><input id="dby" autocomplete="name"><div class="err" id="der"></div>'+
+ '<button class="btn red" onclick="delI(\''+id+'\')">Confirm delete</button><button class="btn alt" onclick="detail(\''+id+'\')">Cancel</button>';$('dr').focus()}
+async function delI(id){var why=$('dr').value.trim(),by=$('dby').value.trim();
+ if(!why)return $('der').textContent='Write the reason.';if(!by)return $('der').textContent='Write who deletes this item.';
+ var r=await sb.from('items').update({status:'deleted',deleted_at:new Date().toISOString(),deleted_by:by,delete_reason:why}).eq('id',id);
+ if(r.error)return $('der').textContent='Error: '+r.error.message;await load();closeM();main()}
+
+/* ---------- journal (admin) ---------- */
+function vJournal(){
+ var d=S.jd,add=S.items.filter(function(i){return localDate(i.added_at)===d}),sold=S.items.filter(function(i){return i.status==='sold'&&i.sold_date===d}),del=S.items.filter(function(i){return i.status==='deleted'&&i.deleted_at&&localDate(i.deleted_at)===d});
+ var st=stat(d,d),sw=0,sp=0,aw=0,pc=0,pw=0;sold.forEach(function(i){sw+=i.weight;sp+=i.sold_price||0;pc+=i.paid_cash||0;pw+=i.paid_wish||0});add.forEach(function(i){aw+=i.weight});
+ var ev=[];add.forEach(function(i){ev.push({t:i.added_at,k:'add',i:i})});sold.forEach(function(i){ev.push({t:i.sold_at||i.sold_date,k:'sold',i:i})});del.forEach(function(i){ev.push({t:i.deleted_at,k:'del',i:i})});
+ ev.sort(function(a,b){return a.t<b.t?-1:1});
+ $('body').innerHTML='<div id="jbody"><h2>Daily journal</h2><label>Date</label><input type="date" value="'+d+'" onchange="S.jd=this.value||today();S.rdirty=false;vJournal()">'+
+ '<div class="tot"><div><b>'+sold.length+'</b><span>Items sold</span></div><div><b>'+money(sp)+'</b><span>Sales total</span></div>'+
+ '<div><b>'+money(pc)+'</b><span>Paid cash</span></div><div><b>'+money(pw)+'</b><span>Paid Whish</span></div>'+
+ '<div><b>'+(Math.round(sw*100)/100)+' g</b><span>Weight sold</span></div><div><b>'+add.length+'</b><span>Items added ('+(Math.round(aw*100)/100)+' g)</span></div>'+
+ '<div><b>'+(st.miss&&!st.kp?'-':money(st.profit))+'</b><span>Profit'+(st.miss?' ('+st.miss+' without price)':'')+'</span></div><div><b>'+del.length+'</b><span>Items deleted</span></div></div>'+breakdown(sold)+ratesBox(d)+
+ '<h2 style="margin-top:18px;font-size:18px">Activity</h2>'+
+ (ev.map(function(e){var i=e.i,bg={add:'var(--green)',sold:'var(--red)',del:'#555'}[e.k],lb={add:'ADDED',sold:'SOLD',del:'DELETED'}[e.k];
+ return'<div class="ev" style="cursor:pointer;display:flex;gap:10px;align-items:flex-start" onclick="detail(\''+i.id+'\')"><img src="'+i.url+'" style="width:46px;height:46px;object-fit:cover;border-radius:8px;flex:none"><div><span class="tag" style="background:'+bg+'">'+lb+'</span> '+tm(e.t)+
+ '<br>'+esc(i.type)+' · '+esc(i.karat||'?')+' · '+cl(i.cond)+' · '+i.weight+' g · '+esc(i.loc||'')+
+ (e.k==='sold'?' · <b>'+money(i.sold_price)+'</b>'+(i.paid_cash!=null||i.paid_wish!=null?' <span class="muted">(cash '+money(i.paid_cash)+' + Whish '+money(i.paid_wish)+')</span>':'')+(i.sold_by?'<br><span class="muted">Sold by '+esc(i.sold_by)+'</span>':''):'')+
+ (e.k==='del'?'<br><span class="muted">By '+esc(i.deleted_by||'-')+' · Reason: </span>'+esc(i.delete_reason||'-'):'')+'</div></div>'}).join('')||'<p class="muted">No activity on this day.</p>')+
+ '<h2 style="margin-top:28px">Backup</h2><p class="muted" style="margin-top:4px">Download the full stock list (all items, with photo links) as a file for Excel. Do it once a week.</p>'+
+ '<button class="btn gold" onclick="exportCsv()">Export all items (CSV)</button></div>'}
+function breakdown(sold){
+ if(!sold.length)return'';
+ var h='<h2 style="margin-top:18px;font-size:18px">Sold by karat</h2>';
+ var sum=function(a){var w=0,p=0;a.forEach(function(i){w+=i.weight;p+=i.sold_price||0});return{n:a.length,w:Math.round(w*100)/100,p:p}};
+ var line=function(l,x){return x.n?'<div class="kv"><span>'+l+' · '+x.n+' item'+(x.n>1?'s':'')+'</span><b>'+x.w+' g · '+money(x.p)+'</b></div>':''};
+ K.concat(['']).forEach(function(k){
+  var g=sold.filter(function(i){return(i.karat||'')===k});if(!g.length)return;
+  var t=sum(g);
+  h+='<div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px"><div class="kv" style="border:0;padding-top:0"><b style="font-size:17px;color:var(--gold)">'+(k||'No karat')+'</b><b>'+t.w+' g · '+money(t.p)+'</b></div>'+
+  C.map(function(c){return line(c[1],sum(g.filter(function(i){return(i.cond||'new')===c[0]})))}).join('')+'</div>'});
+ return h}
+function exportCsv(){
+ var cols=['Entry date','Type','Karat','Condition','Format','Weight (g)','Material','Location','Purchase fees','Status','Sold date','Sold price','Paid cash','Paid Whish','Sold by','Deleted date','Deleted by','Delete reason','Notes','Photo link'];
+ var q=function(v){return'"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
+ var rows=S.items.slice().sort(function(a,b){return a.added_at<b.added_at?-1:1}).map(function(i){
+  return[localDate(i.added_at),i.type,i.karat,cl(i.cond),i.fmt,i.weight,i.material,i.loc,i.fees,{sold:'Sold',deleted:'Deleted'}[i.status]||'In stock',i.sold_date,i.sold_price,i.paid_cash,i.paid_wish,i.sold_by,i.deleted_at?localDate(i.deleted_at):'',i.deleted_by,i.delete_reason,i.notes,i.url].map(q).join(';')});
+ var blob=new Blob(['\ufeff'+[cols.map(q).join(';')].concat(rows).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jewelry-stock-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove()}
+
+/* ---------- daily purchase price (admin) ---------- */
+function loadRates(){if(!S.admin){S.rates=[];return Promise.resolve()}
+ return sb.from('rates').select('*').order('day',{ascending:false}).then(function(r){S.rates=r.error?[]:r.data;S.rerr=r.error?r.error.message:null},function(){S.rates=[]})}
+function rateFor(k,d){var R=S.rates||[];for(var j=0;j<R.length;j++){var x=R[j];if(x.karat===k&&x.day<=d)return Number(x.price)}return null}
+function rateOn(k,d){var x=(S.rates||[]).filter(function(x){return x.karat===k&&x.day===d})[0];return x?Number(x.price):null}
+function ratesBox(d){
+ var h='<h2 style="margin-top:22px;font-size:18px">Purchase price of the day</h2><p class="muted" style="margin-top:4px">Price per gram you pay for each karat on this day. Empty = the last price entered before this day is used.</p>';
+ if(S.rerr)h+='<p class="err">'+esc(S.rerr)+'</p>';
+ h+='<div class="filters">'+K.map(function(k){var v=rateOn(k,d),l=rateFor(k,d);
+  return'<div><label style="margin-top:4px">'+k+' ($/g)</label><input class="rt" id="rt_'+k+'" type="number" step="0.01" inputmode="decimal" value="'+(v==null?'':v)+'" placeholder="'+(l==null?'':'last: '+l)+'" oninput="S.rdirty=true;$(\'rok\').textContent=\'\'"></div>'}).join('')+'</div>'+
+ '<button class="btn alt" onclick="fillRates()">Fill other karats from 24K</button>'+
+ '<div class="err" id="rer"></div><div class="muted" id="rok" style="color:var(--green)"></div><button class="btn gold" onclick="saveRates()">Save prices of the day</button>';
+ return h}
+function fillRates(){var b=parseFloat($('rt_24K').value);if(isNaN(b))return $('rer').textContent='Enter the 24K price first.';$('rer').textContent='';
+ K.forEach(function(k){if(k!=='24K')$('rt_'+k).value=Math.round(b*parseInt(k)/24*100)/100});S.rdirty=true}
+async function saveRates(){var d=S.jd,up=[],dl=[];
+ K.forEach(function(k){var v=parseFloat($('rt_'+k).value);if(!isNaN(v))up.push({day:d,karat:k,price:v});else if(rateOn(k,d)!=null)dl.push(k)});
+ var r;if(up.length){r=await sb.from('rates').upsert(up,{onConflict:'day,karat'});if(r.error)return $('rer').textContent='Error: '+r.error.message}
+ if(dl.length){r=await sb.from('rates').delete().eq('day',d).in('karat',dl);if(r.error)return $('rer').textContent='Error: '+r.error.message}
+ await loadRates();S.rdirty=false;vJournal();$('rok').textContent='Saved ✓'}
+
+/* ---------- statistics (admin) ---------- */
+var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function pad(n){return(n<10?'0':'')+n}
+function ymd(t){return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
+function addD(s,n){var t=new Date(s+'T12:00:00');t.setDate(t.getDate()+n);return ymd(t)}
+function range(p,d){var y=+d.slice(0,4),m=+d.slice(5,7);
+ if(p==='day')return[d,d];if(p==='month')return[ymd(new Date(y,m-1,1)),ymd(new Date(y,m,0))];return[y+'-01-01',y+'-12-31']}
+function shift(p,d,n){var y=+d.slice(0,4),m=+d.slice(5,7);
+ if(p==='day')return addD(d,n);if(p==='month')return ymd(new Date(y,m-1+n,1));return ymd(new Date(y+n,0,1))}
+function plabel(p,d){if(p==='day')return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+ if(p==='month')return MO[+d.slice(5,7)-1]+' '+d.slice(0,4);return d.slice(0,4)}
+function stat(a,b){var s={n:0,g:0,rev:0,cash:0,wish:0,cost:0,kp:0,miss:0,byK:{},byC:{},byS:{}};
+ S.items.forEach(function(i){if(i.status!=='sold'||!i.sold_date||i.sold_date<a||i.sold_date>b)return;
+  var w=Number(i.weight)||0,p=Number(i.sold_price)||0,k=i.karat||'?',c=i.cond||'new',sl=i.sold_by||'-',r=rateFor(i.karat,i.sold_date);
+  s.n++;s.g+=w;s.rev+=p;s.cash+=Number(i.paid_cash)||0;s.wish+=Number(i.paid_wish)||0;
+  var kk=s.byK[k]=s.byK[k]||{n:0,g:0,rev:0,cost:0,kr:0,miss:0};kk.n++;kk.g+=w;kk.rev+=p;
+  if(r==null){s.miss++;kk.miss++}else{var co=w*r+(Number(i.fees)||0);s.cost+=co;s.kp+=p;kk.cost+=co;kk.kr+=p}
+  [[s.byC,c],[s.byS,sl]].forEach(function(x){var o=x[0][x[1]]=x[0][x[1]]||{n:0,g:0,rev:0};o.n++;o.g+=w;o.rev+=p})});
+ s.profit=s.kp-s.cost;return s}
+function series(p,d){var L=[],V=[];
+ if(p==='year'){var y=+d.slice(0,4);for(var m=1;m<=12;m++){L.push(MO[m-1]);V.push(stat(y+'-'+pad(m)+'-01',ymd(new Date(y,m,0))).rev)}}
+ else{var r=range(p,d),a=p==='day'?addD(d,-13):r[0];for(var x=a;x<=r[1];x=addD(x,1)){L.push(String(+x.slice(8)));V.push(stat(x,x).rev)}}
+ return{L:L,V:V}}
+function chart(s){var W=320,H=150,n=s.V.length,mx=Math.max.apply(null,s.V.concat([1])),bw=W/n,h='',step=Math.ceil(n/12);
+ s.V.forEach(function(v,j){var bh=v/mx*(H-34);
+  h+='<rect x="'+(j*bw+bw*.15)+'" y="'+(H-18-bh)+'" width="'+(bw*.7)+'" height="'+Math.max(bh,v?1:0)+'" rx="2" style="fill:var(--gold)"><title>'+s.L[j]+': '+money(v)+'</title></rect>';
+  if(j%step===0)h+='<text x="'+(j*bw+bw/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="9" style="fill:var(--muted)">'+s.L[j]+'</text>'});
+ return'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;margin-top:6px"><text x="0" y="10" font-size="9" style="fill:var(--muted)">max '+money(mx)+'</text>'+h+'</svg>'}
+function hb(rows){var mx=Math.max.apply(null,rows.map(function(r){return r.v}).concat([1]));
+ return rows.map(function(r){return'<div style="margin-top:9px"><div class="kv" style="border:0;padding:0 0 3px"><span style="color:var(--ink)">'+r.l+'</span><b>'+r.t+'</b></div>'+
+  '<div style="height:8px;border-radius:4px;background:var(--line)"><div style="height:8px;border-radius:4px;width:'+(r.v/mx*100)+'%;background:'+(r.c||'var(--gold)')+'"></div></div></div>'}).join('')}
+function g2(x){return(Math.round(x*100)/100)+' g'}
+function sh(t){return'<h2 style="margin-top:24px;font-size:18px">'+t+'</h2>'}
+function vStats(){
+ var p=S.sp=S.sp||'month',d=S.sd=S.sd||today(),r=range(p,d),s=stat(r[0],r[1]),pr=range(p,shift(p,d,-1)),ps=stat(pr[0],pr[1]);
+ var pct=ps.rev?Math.round((s.rev-ps.rev)/ps.rev*100):null,prevName={day:'the day before',month:'last month',year:'last year'}[p];
+ var h='<div id="sbody"><h2>Statistics</h2><div class="seg">'+[['day','Day'],['month','Month'],['year','Year']].map(function(x){return'<button class="'+(p===x[0]?'on':'')+'" onclick="S.sp=\''+x[0]+'\';vStats()">'+x[1]+'</button>'}).join('')+'</div>'+
+ '<div class="nav"><button onclick="S.sd=shift(S.sp,S.sd,-1);vStats()">‹</button><b>'+plabel(p,d)+'</b><button onclick="S.sd=shift(S.sp,S.sd,1);vStats()">›</button></div>'+
+ '<button class="link" style="margin-top:6px" onclick="S.sd=today();vStats()">Today</button>'+
+ '<div class="tot"><div><b>'+money(s.rev)+'</b><span>Sales total'+(pct==null?'':' · <b style="display:inline;font-size:12px;color:'+(pct>=0?'var(--green)':'var(--red)')+'">'+(pct>=0?'+':'')+pct+'%</b> vs '+prevName)+'</span></div>'+
+ '<div><b>'+(s.miss&&!s.kp?'-':money(s.profit))+'</b><span>Profit</span></div>'+
+ '<div><b>'+g2(s.g)+'</b><span>Weight sold</span></div><div><b>'+s.n+'</b><span>Items sold</span></div>'+
+ '<div><b>'+money(s.cash)+'</b><span>Paid cash</span></div><div><b>'+money(s.wish)+'</b><span>Paid Whish</span></div></div>';
+ if(s.miss)h+='<div class="warn">'+s.miss+' sale'+(s.miss>1?'s have no purchase price for their day':' has no purchase price for its day')+', so '+(s.miss>1?'they are':'it is')+' not counted in the profit. Enter the price in Journal → Purchase price of the day.</div>';
+ h+=sh(p==='day'?'Sales · last 14 days':p==='month'?'Sales per day':'Sales per month')+chart(series(p,d));
+ var ks=K.concat(['?']).filter(function(k){return s.byK[k]});
+ h+=sh('By karat')+(ks.length?ks.map(function(k){var x=s.byK[k];
+  return'<div class="box"><div class="kv" style="border:0;padding-top:0">'+kpill(k)+'<b>'+x.n+' item'+(x.n>1?'s':'')+' · '+g2(x.g)+'</b></div>'+
+  '<div class="kv"><span>Sales</span><b>'+money(x.rev)+'</b></div><div class="kv"><span>Average sale price</span><b>'+money(x.g?x.rev/x.g:0)+' /g</b></div>'+
+  '<div class="kv" style="border:0"><span>Profit'+(x.miss?' ('+x.miss+' without price)':'')+'</span><b>'+(x.kr||!x.miss?money(x.kr-x.cost):'-')+'</b></div></div>'}).join(''):'<p class="muted">No sales in this period.</p>');
+ if(s.n){h+=sh('New / Used / Kasser')+'<div class="box">'+hb(C.filter(function(c){return s.byC[c[0]]}).map(function(c){var x=s.byC[c[0]];return{l:c[1]+' · '+x.n,v:x.g,t:g2(x.g)+' · '+money(x.rev)}}))+'</div>';
+  h+=sh('By seller')+'<div class="box">'+hb(Object.keys(s.byS).sort(function(a,b){return s.byS[b].rev-s.byS[a].rev}).map(function(n){var x=s.byS[n];return{l:esc(n)+' · '+x.n+' item'+(x.n>1?'s':''),v:x.rev,t:money(x.rev)+' · '+g2(x.g)}}))+'</div>'}
+ var stock=S.items.filter(function(i){return i.status==='stock'}),tg=0,bk={},bl={};
+ stock.forEach(function(i){var w=Number(i.weight)||0,k=i.karat||'?',l=i.loc||'-';tg+=w;bk[k]=(bk[k]||0)+w;bl[l]=bl[l]||{g:0,n:0};bl[l].g+=w;bl[l].n++});
+ h+=sh('Current stock')+'<div class="box"><div class="kv" style="border:0;padding-top:0"><span style="color:var(--ink);font-weight:700">'+stock.length+' items in stock</span><b style="font-size:17px">'+g2(tg)+'</b></div>'+
+  hb(K.concat(['?']).filter(function(k){return bk[k]}).map(function(k){return{l:kpill(k),v:bk[k],t:g2(bk[k]),c:KC[k]}}))+'</div>'+
+  '<div class="box">'+hb(allLocs().concat(['-']).filter(function(l){return bl[l]}).map(function(l){return{l:'<b>'+esc(l)+'</b> · '+bl[l].n+' items',v:bl[l].g,t:g2(bl[l].g)}}))+'</div>';
+ $('body').innerHTML=h+'</div>'}
+</script>
+</body>
+</html>
