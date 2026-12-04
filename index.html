@@ -509,19 +509,21 @@ function receipt(id){
  m.innerHTML='<div class="in"><button class="btn alt" style="margin:0 0 8px" onclick="detail(\''+id+'\')">← Back</button>'+
   '<img id="rimg" style="width:100%;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.2);background:#fff;min-height:200px">'+
   '<button class="btn" style="background:#25D366;color:#fff;padding:16px;font-size:17px" onclick="shareRcpt(\''+id+'\')">📲 Send invoice on WhatsApp'+(wn?' to '+esc(i.customer_name||'+'+wn):'')+'</button>'+
-  '<p class="muted" style="font-size:12px;margin-top:4px;text-align:center">Sent as an image. On a computer: it is copied, then paste it in the chat (Ctrl+V).</p>'+
+  '<p class="muted" style="font-size:12px;margin-top:4px;text-align:center">Sent as an image. On a computer: it is copied, then paste it in the chat (Ctrl+V).'+(wn?' <a href="https://api.whatsapp.com/send?phone='+wn+'" target="_blank" style="color:var(--gold);font-weight:700">Open WhatsApp chat</a>':'')+'</p>'+
   '<button class="btn alt" onclick="printRcpt(\''+id+'\')">🖨 Print invoice</button>'+
   '<button class="btn alt" onclick="sendWa(\''+id+'\')">💬 Send as text message</button>'+
   '<button class="btn alt" onclick="closeM()">✓ Done (no message)</button>'+
   '<button class="link" onclick="shopForm()">⚙ Shop settings</button></div>';
- document.body.appendChild(m);rcptImage(i).then(function(b){var e=$('rimg');if(e)e.src=URL.createObjectURL(b)})}
+ document.body.appendChild(m);S.rblob=null;S.rid=id;rcptImage(i).then(function(b){S.rblob=b;S.rid=id;var e=$('rimg');if(e)e.src=URL.createObjectURL(b)})}
 async function printRcpt(id){var b=await rcptImage(find(id)),u=await new Promise(function(r){var f=new FileReader();f.onload=function(){r(f.result)};f.readAsDataURL(b)});
  printHTML('<img src="'+u+'" style="width:100%;display:block">','@page{size:A5;margin:5mm}body{margin:0}')}
-async function shareRcpt(id){var i=find(id),b=await rcptImage(i),fn='receipt-'+rno(i)+'.png',f=new File([b],fn,{type:'image/png'}),n=waNum(i.customer_phone);
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
- try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
-  toast('Receipt copied – paste it in WhatsApp (Ctrl+V)');if(n)setTimeout(function(){window.open('https://api.whatsapp.com/send?phone='+n,'_blank')},700);return}catch(e){}
- var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('Image saved – attach it in WhatsApp')}
+function shareRcpt(id){var i=find(id),b=S.rblob,n=waNum(i.customer_phone),fn='receipt-'+rno(i)+'.png';
+ if(!b||S.rid!==id){toast('Preparing invoice…');rcptImage(i).then(function(x){S.rblob=x;S.rid=id});return}
+ var chat=function(){if(n&&!window.open('https://api.whatsapp.com/send?phone='+n,'_blank'))toast('Tap “Open WhatsApp chat” below')};
+ var f=new File([b],fn,{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}
+ var dl=function(){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('Invoice saved in Downloads – attach it in WhatsApp');chat()};
+ try{navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(function(){toast('Invoice copied – paste it in WhatsApp (Ctrl+V)');chat()},dl)}catch(e){dl()}}
 function printHTML(body,css){var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
  var d=f.contentWindow.document;d.open();d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+body+'</body></html>');d.close();
  setTimeout(function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove()},2000)},400)}
