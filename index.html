@@ -461,48 +461,62 @@ function waText(i){var s=S.shop,both=Number(i.paid_cash)&&Number(i.paid_wish),L=
   'القطعة: '+(TA[i.type]||i.type)+' عيار '+parseInt(i.karat||0),'الوزن: '+i.weight+' غرام','الحالة: '+(CA[i.cond||'new']||''),L,
   'المجموع: '+money(i.sold_price)];
  if(both){a.push('نقداً: '+money(i.paid_cash));a.push('Whish: '+money(i.paid_wish))}else if(Number(i.paid_wish))a.push('الدفع عبر Whish');
- a.push(L);if(i.sold_by)a.push('البائع: '+i.sold_by);a.push('نتشرف بزيارتكم مجدداً');
+ a.push(L);if(i.sold_by)a.push('البائع/ة: '+i.sold_by);a.push('نتشرف بزيارتكم مجدداً');
  if(s.phone)a.push('هاتف: '+s.phone);if(s.addr)a.push(s.addr);return a.join('\n')}
 function sendWa(id){var i=find(id),n=waNum(i.customer_phone);
  window.open('https://api.whatsapp.com/send?'+(n?'phone='+n+'&':'')+'text='+encodeURIComponent(waText(i)),'_blank')}
 function rcptImage(i){return new Promise(function(res){var lg=new Image();lg.onload=lg.onerror=function(){
- var s=S.shop,W=1000,H=1414,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),DK='#3a322d',GD='#d9b25c';
- var T=function(t,px,py,f,col,al,dir){x.font=f;x.fillStyle=col;x.textAlign=al||'right';x.direction=dir||(/[؀-ۿ]/.test(t)?'rtl':'ltr');x.fillText(t,px,py)};
- var rr=function(a,b,w,h,r,top){x.beginPath();x.moveTo(a+r,b);x.lineTo(a+w-r,b);x.quadraticCurveTo(a+w,b,a+w,b+r);x.lineTo(a+w,b+h-(top?0:r));if(top)x.lineTo(a,b+h);else{x.quadraticCurveTo(a+w,b+h,a+w-r,b+h);x.lineTo(a+r,b+h);x.quadraticCurveTo(a,b+h,a,b+h-r)}x.lineTo(a,b+r);x.quadraticCurveTo(a,b,a+r,b);x.closePath()};
- var dots=function(a,b,len){x.strokeStyle='#9aa3ab';x.lineWidth=2;x.setLineDash([3,7]);x.beginPath();x.moveTo(a,b);x.lineTo(a+len,b);x.stroke();x.setLineDash([])};
- x.fillStyle='#eef2f5';x.fillRect(0,0,W,H);
- /* left band */
- x.fillStyle=DK;x.fillRect(0,0,110,H);x.save();x.translate(70,H-80);x.rotate(-Math.PI/2);T('SAAD  JEWELRY  Bros.',0,0,'italic 600 52px Georgia,serif','#e9e2d6','left','ltr');x.restore();
+ var s=S.shop,W=1000,H=1414,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),DK='#3a2f28',GD='#b8892f',BL='#1d3d7a',MU='#6b625a';
+ var T=function(t,px,py,f,col,al,dir){t=String(t==null?'':t);x.font=f;x.fillStyle=col;x.textAlign=al||'right';x.direction=dir||(/[؀-ۿ]/.test(t)?'rtl':'ltr');x.fillText(t,px,py)};
+ var fit=function(t,f0,w,wt){var fs=f0;x.font=wt+' '+fs+'px Tahoma,Arial';while(fs>14&&x.measureText(String(t)).width>w){fs--;x.font=wt+' '+fs+'px Tahoma,Arial'}return wt+' '+fs+'px Tahoma,Arial'};
+ var rr=function(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+ var L=110,R=950,CW=R-L,MID=(L+R)/2;
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ /* side band */
+ x.fillStyle=DK;x.fillRect(0,0,70,H);x.fillStyle=GD;x.fillRect(70,0,5,H);
+ x.save();x.translate(46,H/2);x.rotate(-Math.PI/2);T('SAAD  JEWELRY  BROS.',0,0,'600 30px Georgia,serif','#e8d9b5','center','ltr');x.restore();
  /* header */
- x.fillStyle=DK;rr(150,40,810,170,22);x.fill();
- var le=170;if(lg.width){var lh=130,lw=lh*lg.width/lg.height;x.fillStyle='#fff';rr(170,60,lw+20,lh,14);x.fill();x.drawImage(lg,180,60,lw,lh);le=170+lw+20}
- var an=noEmo(s.ar||SHOPDEF.ar),fz=60;x.font='700 60px Tahoma,Arial';while(fz>28&&x.measureText(an).width>935-le-25){fz-=2;x.font='700 '+fz+'px Tahoma,Arial'}T(an,935,130,'700 '+fz+'px Tahoma,Arial',GD);T('SINCE 1978',935,180,'600 24px Georgia,serif','#e9e2d6','right','ltr');
- /* number + info */
- T(rno(i),555,275,'500 46px "Courier New",monospace','#c0392b','center','ltr');
- var y=345,d=(i.sold_date||'').split('-').reverse().join('/');
- var LV=function(lab,rx,yy,val,minX,big){var lf='700 '+(big?30:26)+'px Tahoma,Arial';x.font=lf;x.direction='rtl';var lw=x.measureText(lab).width;T(lab,rx,yy,lf,'#222');
-  var vr=rx-lw-14,vf=600,fs=big?36:28;x.font=vf+' '+fs+'px Tahoma,Arial';while(fs>16&&x.measureText(val).width>vr-minX){fs--;x.font=vf+' '+fs+'px Tahoma,Arial'}
-  dots(minX,yy+8,vr-minX);T(val,(vr+minX)/2,yy,'700 '+fs+'px Tahoma,Arial','#1a3f8f','center')};
- LV('المطلوب من السيد:',955,y,i.customer_name||'',470);LV('بتاريخ:',440,y,d,150);
- y+=50;LV('المقيم في:',955,y,i.customer_city||'',470);
+ var y=40;if(lg.width){var lw=380,lh=lw*lg.height/lg.width;x.drawImage(lg,MID-lw/2,y,lw,lh);y+=lh+8}
+ T(noEmo(s.ar||SHOPDEF.ar),MID,y+42,'700 44px Tahoma,Arial',DK,'center','rtl');y+=66;
+ var g=x.createLinearGradient(L,0,R,0);g.addColorStop(0,'rgba(184,137,47,0)');g.addColorStop(.5,GD);g.addColorStop(1,'rgba(184,137,47,0)');x.fillStyle=g;x.fillRect(L,y,CW,3);y+=40;
+ /* title row */
+ T('فاتورة',R,y+10,'700 40px Tahoma,Arial',DK);
+ x.font='700 40px Tahoma,Arial';x.direction='rtl';var tw=x.measureText('فاتورة').width;
+ T('No. '+rno(i),R-tw-24,y+8,'700 30px "Courier New",monospace','#b3261e','right','ltr');
+ T((i.sold_date||'').split('-').reverse().join(' / ')+(i.sold_at?'   '+tm(i.sold_at):''),L,y+8,'600 26px Tahoma,Arial',MU,'left','ltr');y+=40;
+ /* customer box */
+ var rows=[['السيد',i.customer_name||'—'],['المقيم في',i.customer_city||'—'],['رقم الهاتف',i.customer_phone||'—']];
+ x.fillStyle='#faf6ee';rr(L,y,CW,rows.length*52+24,16);x.fill();x.strokeStyle='#eadfc8';x.lineWidth=2;x.stroke();
+ rows.forEach(function(r,k){var yy=y+48+k*52;T(r[0],R-24,yy,'600 26px Tahoma,Arial',MU);T(r[1],R-220,yy,fit(r[1],30,CW-260,700),DK)});
+ y+=rows.length*52+24+36;
  /* table */
- var cols=[[640,320,'مواصفات البضاعة ونوعها'],[495,135,'عيار'],[330,155,'الوزن'],[150,170,'السعر الإجمالي']],ty=430,th=70,rowsY=ty+th,rh=56,nr=8;
- cols.forEach(function(cc){x.fillStyle=DK;rr(cc[0],ty,cc[1],th,18,true);x.fill();var hf=26;x.font='700 26px Tahoma,Arial';x.direction='rtl';while(hf>14&&x.measureText(cc[2]).width>cc[1]-16){hf--;x.font='700 '+hf+'px Tahoma,Arial'}T(cc[2],cc[0]+cc[1]/2,ty+46,'700 '+hf+'px Tahoma,Arial','#fff','center','rtl');
-  x.strokeStyle=DK;x.lineWidth=3;x.strokeRect(cc[0],rowsY,cc[1],rh*nr);for(var r=1;r<nr;r++)dots(cc[0]+10,rowsY+r*rh,cc[1]-20)});
- var vy=rowsY+42,desc=(TA[i.type]||i.type)+' - '+(CA[i.cond||'new']||'');
- T(desc,cols[0][0]+cols[0][1]-15,vy,'600 30px Tahoma,Arial','#1a3f8f');
- T(String(parseInt(i.karat||0)||'-'),cols[1][0]+cols[1][1]/2,vy,'700 30px Tahoma,Arial','#1a3f8f','center','ltr');
- T(String(i.weight),cols[2][0]+cols[2][1]/2,vy,'700 30px Tahoma,Arial','#1a3f8f','center','ltr');
- T(money(i.sold_price),cols[3][0]+cols[3][1]/2,vy,'700 30px Tahoma,Arial','#1a3f8f','center','ltr');
- if(Number(i.paid_cash)&&Number(i.paid_wish)){T('نقداً '+money(i.paid_cash),cols[0][0]+cols[0][1]-15,vy+rh,'26px Tahoma,Arial','#444');T('Whish '+money(i.paid_wish),cols[0][0]+cols[0][1]-15,vy+2*rh,'26px Tahoma,Arial','#444','right','ltr')}
- /* totals */
- y=rowsY+rh*nr+60;LV('المجموع فقط:',955,y,money(i.sold_price),160,true);
- y+=70;LV('رقم هاتف الزبون:',955,y,i.customer_phone||'',160);
- y+=70;LV('البائع:',955,y,i.sold_by||'',160);
- y+=90;T(noEmo(s.thanks)||SHOPDEF.thanks,555,y,'600 30px Tahoma,Arial','#3a322d','center','rtl');
+ var cols=[['مواصفات البضاعة ونوعها',320],['عيار',130],['الوزن (غ)',170],['السعر الإجمالي',220]],hx=R,th=64,nr=4,rh=62;
+ x.fillStyle=DK;rr(L,y,CW,th+nr*rh,14);x.fill();x.fillStyle='#fff';x.fillRect(L+2,y+th,CW-4,nr*rh-2);
+ x.save();rr(L,y,CW,th+nr*rh,14);x.clip();for(var r2=1;r2<nr;r2+=2){x.fillStyle='#f7f3ec';x.fillRect(L,y+th+r2*rh,CW,rh)}x.restore();
+ x.strokeStyle=DK;x.lineWidth=2;rr(L,y,CW,th+nr*rh,14);x.stroke();
+ var cx=[];var pos=R;cols.forEach(function(cc){cx.push([pos-cc[1],cc[1]]);pos-=cc[1]});cx[cx.length-1]=[L,cx[cx.length-1][0]+cx[cx.length-1][1]-L];
+ cx.forEach(function(p,k){T(cols[k][0],p[0]+p[1]/2,y+42,fit(cols[k][0],24,p[1]-16,700),'#f3e3bd','center','rtl');if(k){x.strokeStyle='#d9cfbf';x.beginPath();x.moveTo(p[0]+p[1],y+th);x.lineTo(p[0]+p[1],y+th+nr*rh);x.stroke()}});
+ for(var r3=1;r3<nr;r3++){x.strokeStyle='#ece5d8';x.beginPath();x.moveTo(L,y+th+r3*rh);x.lineTo(R,y+th+r3*rh);x.stroke()}
+ var vy=y+th+42,desc=(TA[i.type]||i.type)+' ('+(CA[i.cond||'new']||'')+')';
+ T(desc,cx[0][0]+cx[0][1]-18,vy,fit(desc,28,cx[0][1]-30,700),BL);
+ T(String(parseInt(i.karat||0)||'-'),cx[1][0]+cx[1][1]/2,vy,'700 30px Tahoma,Arial',BL,'center','ltr');
+ T(String(i.weight),cx[2][0]+cx[2][1]/2,vy,'700 30px Tahoma,Arial',BL,'center','ltr');
+ T(money(i.sold_price),cx[3][0]+cx[3][1]/2,vy,'700 30px Tahoma,Arial',BL,'center','ltr');
+ y+=th+nr*rh+36;
+ /* total */
+ x.fillStyle='#fbf3e0';rr(L,y,CW,96,16);x.fill();x.strokeStyle=GD;x.lineWidth=3;x.stroke();
+ T('المجموع فقط',R-28,y+60,'700 34px Tahoma,Arial',DK);T(money(i.sold_price),L+28,y+64,'800 46px Tahoma,Arial',GD,'left','ltr');y+=96;
+ var pay=[];var iso=function(v){return'\u2066'+v+'\u2069'};if(Number(i.paid_cash))pay.push('نقداً '+iso(money(i.paid_cash)));if(Number(i.paid_wish))pay.push(iso('Whish '+money(i.paid_wish)));
+ if(pay.length){T('طريقة الدفع:  '+pay.join('   +   '),R-28,y+44,'600 25px Tahoma,Arial',MU,'right','rtl');y+=50}
+ y+=30;if(i.sold_by){T('البائع/ة:',R-28,y+30,'600 26px Tahoma,Arial',MU);x.font='600 26px Tahoma,Arial';x.direction='rtl';var bw=x.measureText('البائع/ة:').width;T(i.sold_by,R-28-bw-14,y+30,'700 28px Tahoma,Arial',DK);}
+ /* policy + thanks */
+ x.strokeStyle='#e6dccb';x.lineWidth=1.5;x.setLineDash([6,6]);x.beginPath();x.moveTo(L+60,H-262);x.lineTo(R-60,H-262);x.stroke();x.setLineDash([]);
+ T('البضاعة التي تباع لا ترد ولا تستبدل',MID,H-220,'700 28px Tahoma,Arial','#b3261e','center','rtl');
+ T(noEmo(s.thanks)||SHOPDEF.thanks,MID,H-160,'700 34px Tahoma,Arial',GD,'center','rtl');
+ T('نتشرف بزيارتكم مجدداً',MID,H-118,'500 26px Tahoma,Arial',MU,'center','rtl');
  /* footer */
- x.strokeStyle='#c9ced3';x.lineWidth=2;x.beginPath();x.moveTo(150,H-90);x.lineTo(960,H-90);x.stroke();
- if(s.addr)T('📍 '+s.addr,955,H-45,'600 26px Tahoma,Arial','#333');if(s.phone)T('☎ '+s.phone,170,H-45,'700 30px Tahoma,Arial','#222','left','ltr');
+ x.fillStyle=DK;x.fillRect(75,H-78,W-75,78);x.fillStyle=GD;x.fillRect(75,H-80,W-75,3);
+ if(s.addr)T('📍 '+s.addr,R,H-28,fit('📍 '+s.addr,25,CW-300,600),'#f1e6cf');if(s.phone)T('☎  '+s.phone,L,H-28,'700 28px Tahoma,Arial','#f1e6cf','left','ltr');
  c.toBlob(res,'image/png')};lg.src=LOGO})}
 function receipt(id){
  var i=find(id);if(!i)return;S.openId=null;closeM();var m=document.createElement('div');m.className='modal';m.id='mod';var wn=waNum(i.customer_phone);
